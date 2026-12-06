@@ -134,3 +134,6 @@ _NCrunch*
 
 # Ignore .vscode
 .vscode/
+
+# Ignore config.xml
+config.xml
