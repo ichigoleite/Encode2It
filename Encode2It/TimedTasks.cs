@@ -20,10 +20,10 @@ public class TimedTasks
         Directory.CreateDirectory(Path.Join(config.config.HeadendConfig.Path, "/OnCable/EXPORT/" + config.config.HeadendConfig.Id));
     }
 
-    public async Task ListingLoop()
+    public async Task ListingLoop(HttpClient client)
     {
         // Make new ListingsInputs.
-        ListingsInputs listingsInputs = new();
+        ListingsInputs listingsInputs = new(client);
 
         // Make new logger.
         Logger logger = new("TimedTasks - ListingLoop");
@@ -94,10 +94,10 @@ public class TimedTasks
         }
     }
 
-    public async Task WeatherLoop()
+    public async Task WeatherLoop(HttpClient client)
     {
         // Make new WeatherInputs.
-        WeatherInputs weatherInputs = new();
+        WeatherInputs weatherInputs = new(client);
 
         // Make new logger.
         Logger logger = new("TimedTasks - WeatherLoop");

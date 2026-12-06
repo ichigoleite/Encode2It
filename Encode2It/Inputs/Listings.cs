@@ -9,7 +9,7 @@ using AnyAscii;
 
 namespace Encode2It.Inputs;
 
-public class ListingsInputs
+public class ListingsInputs(HttpClient client)
 {
     private readonly Logger Log = new("Inputs - Listing");
     private string StringCleaner(string str)
@@ -18,11 +18,12 @@ public class ListingsInputs
         return str.Replace("|", "").Replace(Environment.NewLine, "").Transliterate();
     }
 
+    private readonly HttpClient Client = client;
+
     private static string[] MovieCategories = ["movie"];
     private static string[] KidsCategories = "kids|family|children|childrens|disney".Split("|");
     private static string[] SportsCategories = "sports|basketball|baseball|football".Split("|");
     private static string[] NewsCategories = "news|talk|information|weather|shopping|journalism|documentary|current affairs".Split("|");
-
     private List<Listing> XMLTVProcess(XmlTvDocument result)
     {
         if (result != null)
@@ -235,8 +236,7 @@ public class ListingsInputs
     {
         try
         {
-            HttpClient client = new();
-            HttpResponseMessage response = await client.GetAsync(api);
+            HttpResponseMessage response = await Client.GetAsync(api);
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
@@ -354,8 +354,8 @@ public class ListingsInputs
     {
         try
         {
-            HttpClient client = new();
-            HttpResponseMessage response = await client.GetAsync(api);
+            
+            HttpResponseMessage response = await Client.GetAsync(api);
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
@@ -393,8 +393,7 @@ public class ListingsInputs
         // Code taken from example: https://github.com/eddami/XmlTvSharp/tree/main
 
         // Grab XMLTV
-        HttpClient http = new();
-        var response = await http.GetAsync(url);
+        var response = await Client.GetAsync(url);
         StringReader reader = new(await response.Content.ReadAsStringAsync());
 
         // Read all TV channels and programmes asynchronously

@@ -7,9 +7,11 @@ using System.Runtime.ExceptionServices;
 
 namespace Encode2It.Inputs;
 
-public class WeatherInputs
+public class WeatherInputs(HttpClient client)
 {
     private readonly Logger Log = new("Inputs - Weather");
+
+    private readonly HttpClient Client = client;
 
     // From https://open-meteo.com/en/docs
     private readonly Dictionary<int, WeatherCondition> OpenMeteo2WxNight = new()
@@ -276,14 +278,13 @@ public class WeatherInputs
     {
         try
         {
-            HttpClient client = new();
             string url = api + $"/v1/forecast?latitude={latitude}&longitude={longitude}&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code,is_day&current=temperature_2m,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,is_day&timezone=GMT&timeformat=unixtime&wind_speed_unit=mph&temperature_unit=fahrenheit&precipitation_unit=inch&forecast_hours=12";
             if (keyenabled)
             {
                 api += $"&apikey={key}";
             }
 
-            HttpResponseMessage response = await client.GetAsync(url);
+            HttpResponseMessage response = await Client.GetAsync(url);
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 

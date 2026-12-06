@@ -38,10 +38,14 @@ Config config = new();
 // Create TimedTasks class.
 TimedTasks timedTasks = new(config);
 
+// Create HTTPClient.
+HttpClient client = new();
+client.DefaultRequestHeaders.Add("User-Agent", $"Encode2It/{versioninfo[0]} (http://github/ichigoleite/Encode2It)");
+
 // Start loops.
 Task.WaitAll(
-    timedTasks.ListingLoop(),
-    timedTasks.WeatherLoop()
+    timedTasks.ListingLoop(client),
+    timedTasks.WeatherLoop(client)
 );
 
 Console.WriteLine("Goodbye.");
