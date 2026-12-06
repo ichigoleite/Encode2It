@@ -12,7 +12,7 @@ namespace Encode2It.Inputs;
 public class ListingsInputs(HttpClient client)
 {
     private readonly Logger Log = new("Inputs - Listing");
-    private string StringCleaner(string str)
+    private static string StringCleaner(string str)
     {
         // Remove newlines and |. Transliterate Unicode characters.
         return str.Replace("|", "").Replace(Environment.NewLine, "").Transliterate();
@@ -20,15 +20,15 @@ public class ListingsInputs(HttpClient client)
 
     private readonly HttpClient Client = client;
 
-    private static string[] MovieCategories = ["movie"];
-    private static string[] KidsCategories = "kids|family|children|childrens|disney".Split("|");
-    private static string[] SportsCategories = "sports|basketball|baseball|football".Split("|");
-    private static string[] NewsCategories = "news|talk|information|weather|shopping|journalism|documentary|current affairs".Split("|");
+    private readonly string[] MovieCategories = ["movie"];
+    private readonly string[] KidsCategories = ["kids","family","children","childrens","disney"];
+    private readonly string[] SportsCategories = ["sports","basketball","baseball","football"];
+    private readonly string[] NewsCategories = ["news","talk","information","weather","shopping","journalism","documentary","current affairs"];
     private List<Listing> XMLTVProcess(XmlTvDocument result)
     {
         if (result != null)
         {
-            Dictionary<string, string[]> channels = new();
+            Dictionary<string, string[]> channels = [];
             channels[string.Empty] = ["0", "UNKN"];
 
             int number = 1;
@@ -39,7 +39,7 @@ public class ListingsInputs(HttpClient client)
                 bool foundID = false;
                 string channelId = (channel.Id.Split(".").FirstOrDefault() ?? "").ToUpper();
                 int num = number;
-                if (channel.DisplayNames.Count() > 0)
+                if (channel.DisplayNames.Count > 0)
                 {
                     foreach (XmlTvLocalizedText xmlTv in channel.DisplayNames)
                     {
@@ -73,8 +73,7 @@ public class ListingsInputs(HttpClient client)
                         }
                         else
                         {
-                            int tempNum = 0;
-                            if (Int32.TryParse(xmlTv.Value, out tempNum))
+                            if (Int32.TryParse(xmlTv.Value, out int tempNum))
                             {
                                 if (!foundNum)
                                 {
@@ -96,7 +95,7 @@ public class ListingsInputs(HttpClient client)
                     }
                 }
 
-                channelId = channelId.Length > 6 ? channelId.Substring(0, 6) : channelId;
+                channelId = channelId.Length > 6 ? channelId[0..6] : channelId;
 
                 string[] names = [num.ToString(), channelId];
                 channels[channel.Id] = names;
@@ -135,28 +134,28 @@ public class ListingsInputs(HttpClient client)
                 {
                     foreach (string test in NewsCategories)
                     {
-                        if (category.Value.ToLower().Contains(test))
+                        if (category.Value.Contains(test, StringComparison.CurrentCultureIgnoreCase))
                         {
                             type = ListingTypes.News;
                         }
                     }
                     foreach (string test in SportsCategories)
                     {
-                        if (category.Value.ToLower().Contains(test))
+                        if (category.Value.Contains(test, StringComparison.CurrentCultureIgnoreCase))
                         {
                             type = ListingTypes.Sports;
                         }
                     }
                     foreach (string test in KidsCategories)
                     {
-                        if (category.Value.ToLower().Contains(test))
+                        if (category.Value.Contains(test, StringComparison.CurrentCultureIgnoreCase))
                         {
                             type = ListingTypes.Kids;
                         }
                     }
                     foreach (string test in MovieCategories)
                     {
-                        if (category.Value.ToLower().Contains(test))
+                        if (category.Value.Contains(test, StringComparison.CurrentCultureIgnoreCase))
                         {
                             type = ListingTypes.Movies;
                         }
@@ -332,11 +331,11 @@ public class ListingsInputs(HttpClient client)
         {
             string contents = File.ReadAllText(path);
 
-            Delimited publicChannels = new Delimited();
+            Delimited publicChannels = new();
             publicChannels.Read(contents);
 
             Listings listings = new();
-            listings.Read(publicChannels);
+            await Task.Run(() => listings.Read(publicChannels));
 
             return listings.Listing;
 
@@ -359,7 +358,7 @@ public class ListingsInputs(HttpClient client)
             response.EnsureSuccessStatusCode();
             string responseBody = await response.Content.ReadAsStringAsync();
 
-            Delimited publicChannels = new Delimited();
+            Delimited publicChannels = new();
             publicChannels.Read(responseBody);
 
             Listings listings = new();
