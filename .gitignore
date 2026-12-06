@@ -137,3 +137,6 @@ _NCrunch*
 
 # Ignore config.xml
 config.xml
+
+# Ignore temp folder
+temp/
